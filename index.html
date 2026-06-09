@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Keepin Touch">
+<title>Keepin Touch</title>
+<style>
+  :root {
+    --bg: #f9f8f6;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.08);
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --hint: #a0a0a0;
+    --l1: #534AB7; --l1bg: #EEEDFE; --l1text: #3C3489;
+    --l2: #0F6E56; --l2bg: #E1F5EE; --l2text: #085041;
+    --l3: #185FA5; --l3bg: #E6F1FB; --l3text: #0C447C;
+    --green: #3B6D11; --greenbg: #EAF3DE;
+    --amber: #854F0B; --amberbg: #FAEEDA;
+    --red: #A32D2D; --redbg: #FCEBEB;
+    --radius: 14px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110; --surface: #1c1c1a; --border: rgba(255,255,255,0.1);
+      --text: #f0efe9; --muted: #a0a0a0; --hint: #606060;
+      --l1bg: #26215C; --l1text: #CECBF6;
+      --l2bg: #04342C; --l2text: #9FE1CB;
+      --l3bg: #042C53; --l3text: #B5D4F4;
+      --greenbg: #173404; --green: #97C459;
+      --amberbg: #412402; --amber: #FAC775;
+      --redbg: #501313; --red: #F09595;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; background: var(--bg); color: var(--text); }
+  body { display: flex; flex-direction: column; max-width: 430px; margin: 0 auto; }
+
+  .topbar { padding: 56px 20px 16px; background: var(--surface); border-bottom: 0.5px solid var(--border); }
+  .topbar h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+  .topbar p { font-size: 14px; color: var(--muted); margin-top: 2px; }
+
+  .scroll-area { flex: 1; overflow-y: auto; padding: 16px 20px; padding-bottom: calc(80px + var(--safe-bottom)); }
+
+  .section-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--hint); margin: 20px 0 10px; }
+  .section-label:first-child { margin-top: 0; }
+
+  .next-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
+  .next-card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 12px; cursor: pointer; -webkit-user-select: none; transition: opacity 0.1s; }
+  .next-card:active { opacity: 0.7; }
+  .next-card.l1-card { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+  .next-card.l1-card .avatar { width: 44px; height: 44px; font-size: 16px; flex-shrink: 0; }
+  .next-card.l1-card .card-content { flex: 1; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .next-card.l1-card .avatar { margin-bottom: 0; }
+  .level-pill { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; display: inline-block; margin-bottom: 5px; }
+  .name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .last-called { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .urgency { font-size: 12px; font-weight: 500; margin-top: 6px; }
+  .cta-tap { font-size: 11px; color: var(--hint); margin-top: 8px; }
+
+  .contact-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid var(--border); }
+  .contact-row:last-child { border-bottom: none; }
+  .contact-row .avatar { width: 40px; height: 40px; font-size: 13px; flex-shrink: 0; margin-bottom: 0; }
+  .contact-info { flex: 1; min-width: 0; }
+  .contact-name { font-size: 15px; font-weight: 500; }
+  .contact-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .days-pill { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; flex-shrink: 0; white-space: nowrap; }
+  .green-pill { background: var(--greenbg); color: var(--green); }
+  .amber-pill { background: var(--amberbg); color: var(--amber); }
+  .red-pill { background: var(--redbg); color: var(--red); }
+  .log-btn { font-size: 12px; padding: 6px 12px; border-radius: 20px; border: 0.5px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; flex-shrink: 0; margin-left: 4px; -webkit-user-select: none; }
+  .log-btn:active { background: var(--greenbg); color: var(--green); border-color: transparent; }
+
+  .bottom-nav { display: flex; background: var(--surface); border-top: 0.5px solid var(--border); padding-bottom: var(--safe-bottom); }
+  .nav-btn { flex: 1; padding: 10px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 3px; border: none; background: transparent; cursor: pointer; color: var(--hint); font-size: 10px; font-weight: 500; letter-spacing: 0.02em; }
+  .nav-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .nav-btn.active { color: var(--l1); }
+
+  .add-form { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .add-form input, .add-form select { width: 100%; padding: 11px 14px; font-size: 15px; border: 0.5px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); margin-bottom: 10px; -webkit-appearance: none; }
+  .add-form input:focus, .add-form select:focus { outline: none; border-color: var(--l1); }
+  .add-form button { width: 100%; padding: 13px; font-size: 15px; font-weight: 600; background: var(--l1); color: #fff; border: none; border-radius: 10px; cursor: pointer; margin-top: 4px; }
+  .add-form button:active { opacity: 0.85; }
+
+  .cadence-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 0.5px solid var(--border); }
+  .cadence-row:last-child { border-bottom: none; }
+  .cadence-label { flex: 1; font-size: 14px; color: var(--muted); }
+  .cadence-val { font-size: 14px; font-weight: 500; min-width: 60px; text-align: right; }
+  .cadence-row input[type=range] { width: 100px; }
+
+  .called-toast { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); background: var(--greenbg); color: var(--green); font-size: 13px; font-weight: 600; padding: 8px 20px; border-radius: 20px; pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 99; white-space: nowrap; }
+  .called-toast.show { opacity: 1; }
+
+  .empty-state { text-align: center; padding: 40px 0; color: var(--hint); font-size: 14px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>Keepin touch</h1>
+  <p id="topbar-sub">Who to call today</p>
+</div>
+
+<div class="scroll-area" id="scroll-area">
+  <div class="tab-panel active" id="panel-next"></div>
+  <div class="tab-panel" id="panel-all"></div>
+  <div class="tab-panel" id="panel-settings">
+    <div class="section-label">call cadence</div>
+    <div class="add-form" style="margin-bottom:16px">
+      <div class="cadence-row">
+        <span class="level-pill" style="background:var(--l1bg);color:var(--l1text)">Level 1</span>
+        <span class="cadence-label">Family / partner</span>
+        <input type="range" min="1" max="30" step="1" id="gap1" oninput="updateGap(1,this.value)">
+        <span class="cadence-val" id="gap1-val">7 days</span>
+      </div>
+      <div class="cadence-row">
+        <span class="level-pill" style="background:var(--l2bg);color:var(--l2text)">Level 2</span>
+        <span class="cadence-label">Close friends</span>
+        <input type="range" min="1" max="60" step="1" id="gap2" oninput="updateGap(2,this.value)">
+        <span class="cadence-val" id="gap2-val">14 days</span>
+      </div>
+      <div class="cadence-row">
+        <span class="level-pill" style="background:var(--l3bg);color:var(--l3text)">Level 3</span>
+        <span class="cadence-label">Fun to talk to</span>
+        <input type="range" min="1" max="90" step="1" id="gap3" oninput="updateGap(3,this.value)">
+        <span class="cadence-val" id="gap3-val">21 days</span>
+      </div>
+    </div>
+    <div class="section-label">add someone</div>
+    <div class="add-form">
+      <input type="text" id="new-name" placeholder="Name" autocomplete="off">
+      <select id="new-level">
+        <option value="1">Level 1 — family / partner</option>
+        <option value="2">Level 2 — close friend</option>
+        <option value="3">Level 3 — fun to talk to</option>
+      </select>
+      <button onclick="addContact()">Add to list</button>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-next" onclick="switchTab('next')">
+    <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.63 3.4 2 2 0 0 1 3.61 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.56a16 16 0 0 0 6 6l.87-.87a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    next call
+  </button>
+  <button class="nav-btn" id="nav-all" onclick="switchTab('all')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+    everyone
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    settings
+  </button>
+</nav>
+
+<div class="called-toast" id="toast"></div>
+
+<script>
+const LEVEL_LABEL = [null,'Family / partner','Close friend','Fun to talk to'];
+const LEVEL_CLASS = [null,'l1','l2','l3'];
+const AVATAR_PAIRS = [
+  ['#EEEDFE','#3C3489'],['#E1F5EE','#085041'],['#E6F1FB','#0C447C'],
+  ['#FAEEDA','#633806'],['#FBEAF0','#72243E'],['#EAF3DE','#27500A']
+];
+
+const DEFAULTS = [
+  {id:1,name:'Dad',level:1,lastCalled:'2025-05-22'},
+  {id:2,name:'Mum',level:1,lastCalled:'2025-05-29'},
+  {id:3,name:'Miguel',level:1,lastCalled:'2025-06-01'},
+  {id:4,name:'Sara',level:2,lastCalled:'2025-05-10'},
+  {id:5,name:'João',level:2,lastCalled:'2025-05-18'},
+  {id:6,name:'Ana',level:2,lastCalled:'2025-05-30'},
+  {id:7,name:'Luís',level:2,lastCalled:'2025-06-02'},
+  {id:8,name:'Beatriz',level:3,lastCalled:'2025-04-20'},
+  {id:9,name:'Tiago',level:3,lastCalled:'2025-05-05'},
+  {id:10,name:'Inês',level:3,lastCalled:'2025-05-15'},
+];
+
+function ls(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}}
+function lss(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}
+
+let contacts = ls('kt2_contacts', DEFAULTS);
+let gaps = ls('kt2_gaps', [null,7,14,21]);
+let currentTab = 'next';
+
+function today(){return new Date().toISOString().slice(0,10);}
+function daysSince(d){if(!d)return 999;return Math.floor((Date.now()-new Date(d))/86400000);}
+function initials(n){return n.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);}
+function avatarStyle(n){const i=n.charCodeAt(0)%AVATAR_PAIRS.length;return `background:${AVATAR_PAIRS[i][0]};color:${AVATAR_PAIRS[i][1]}`;}
+function daysLabel(d){if(d===999)return 'never called';if(d===0)return 'called today';if(d===1)return '1 day ago';return `${d} days ago`;}
+function urgencyColor(d,gap){if(d>=gap*2)return 'red-pill';if(d>=gap)return 'amber-pill';return 'green-pill';}
+function urgencyText(d,gap){if(d>=gap*2)return 'very overdue';if(d>=gap)return 'due now';return `in ${Math.max(0,gap-d)} days`;}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+function logCall(id){
+  const c=contacts.find(x=>x.id===id);
+  if(!c)return;
+  c.lastCalled=today();
+  lss('kt2_contacts',contacts);
+  showToast('Call logged for '+c.name);
+  render();
+}
+
+function addContact(){
+  const name=document.getElementById('new-name').value.trim();
+  const level=+document.getElementById('new-level').value;
+  if(!name)return;
+  contacts.push({id:Date.now(),name,level,lastCalled:null});
+  lss('kt2_contacts',contacts);
+  document.getElementById('new-name').value='';
+  showToast(name+' added');
+  render();
+}
+
+function updateGap(level,val){
+  gaps[level]=+val;
+  document.getElementById('gap'+level+'-val').textContent=val+' days';
+  lss('kt2_gaps',gaps);
+  render();
+}
+
+function getNextPerLevel(){
+  const result=[];
+  for(let lvl=1;lvl<=3;lvl++){
+    const group=contacts.filter(c=>c.level===lvl)
+      .sort((a,b)=>daysSince(b.lastCalled)-daysSince(a.lastCalled));
+    if(group.length) result.push(group[0]);
+  }
+  return result;
+}
+
+function renderNext(){
+  const picks=getNextPerLevel();
+  let html='';
+  if(!picks.length){html='<div class="empty-state">Add some people first</div>';document.getElementById('panel-next').innerHTML=html;return;}
+
+  html+='<div class="section-label">call one of these</div>';
+  html+='<div class="next-cards">';
+  picks.forEach((p,i)=>{
+    const d=daysSince(p.lastCalled);
+    const gap=gaps[p.level];
+    const urg=urgencyText(d,gap);
+    const urgCls=urgencyColor(d,gap);
+    const av=`<div class="avatar" style="${avatarStyle(p.name)}">${initials(p.name)}</div>`;
+    const pill=`<span class="level-pill" style="background:var(--${LEVEL_CLASS[p.level]}bg);color:var(--${LEVEL_CLASS[p.level]}text)">Level ${p.level}</span>`;
+    if(i===0){
+      html+=`<div class="next-card l1-card" onclick="logCall(${p.id})">
+        ${av}
+        <div class="card-content">
+          ${pill}
+          <div class="name">${p.name}</div>
+          <div class="last-called">${daysLabel(d)}</div>
+          <div class="urgency"><span class="days-pill ${urgCls}">${urg}</span></div>
+        </div>
+      </div>`;
+    } else {
+      html+=`<div class="next-card" onclick="logCall(${p.id})">
+        ${av}
+        ${pill}
+        <div class="name">${p.name}</div>
+        <div class="last-called">${daysLabel(d)}</div>
+        <div class="urgency"><span class="days-pill ${urgCls}">${urg}</span></div>
+      </div>`;
+    }
+  });
+  html+='</div>';
+  html+='<div class="cta-tap" style="text-align:center;margin-top:8px;margin-bottom:4px;color:var(--hint);font-size:12px;">tap a card to log a call</div>';
+
+  const recent=[...contacts].sort((a,b)=>{
+    const da=daysSince(a.lastCalled),db=daysSince(b.lastCalled);
+    return da-db;
+  }).filter(c=>!picks.find(p=>p.id===c.id)).slice(0,5);
+
+  if(recent.length){
+    html+='<div class="section-label">recently called</div>';
+    html+='<div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:0 14px">';
+    recent.forEach(c=>{
+      const d=daysSince(c.lastCalled);
+      const gap=gaps[c.level];
+      const pillCls=urgencyColor(d,gap);
+      html+=`<div class="contact-row">
+        <div class="avatar" style="${avatarStyle(c.name)}">${initials(c.name)}</div>
+        <div class="contact-info">
+          <div class="contact-name">${c.name}</div>
+          <div class="contact-sub">${LEVEL_LABEL[c.level]}</div>
+        </div>
+        <span class="days-pill ${pillCls}">${daysLabel(d)}</span>
+      </div>`;
+    });
+    html+='</div>';
+  }
+
+  document.getElementById('panel-next').innerHTML=html;
+}
+
+function renderAll(){
+  const sorted=[...contacts].sort((a,b)=>{
+    if(a.level!==b.level)return a.level-b.level;
+    return daysSince(b.lastCalled)-daysSince(a.lastCalled);
+  });
+  let html='';
+  let curLevel=null;
+  let openDiv=false;
+  sorted.forEach(c=>{
+    if(c.level!==curLevel){
+      if(openDiv)html+='</div>';
+      html+=`<div class="section-label">${LEVEL_LABEL[c.level]}</div>`;
+      html+='<div style="background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius);padding:0 14px">';
+      curLevel=c.level; openDiv=true;
+    }
+    const d=daysSince(c.lastCalled);
+    const gap=gaps[c.level];
+    const pillCls=urgencyColor(d,gap);
+    html+=`<div class="contact-row">
+      <div class="avatar" style="${avatarStyle(c.name)}">${initials(c.name)}</div>
+      <div class="contact-info">
+        <div class="contact-name">${c.name}</div>
+        <div class="contact-sub">${daysLabel(d)}</div>
+      </div>
+      <span class="days-pill ${pillCls}" style="margin-right:6px">${d>=gap?'overdue':'ok'}</span>
+      <button class="log-btn" onclick="event.stopPropagation();logCall(${c.id})">called</button>
+    </div>`;
+  });
+  if(openDiv)html+='</div>';
+  if(!sorted.length)html='<div class="empty-state">No contacts yet. Add some in settings.</div>';
+  document.getElementById('panel-all').innerHTML=html;
+}
+
+function renderSettings(){
+  document.getElementById('gap1').value=gaps[1];
+  document.getElementById('gap1-val').textContent=gaps[1]+' days';
+  document.getElementById('gap2').value=gaps[2];
+  document.getElementById('gap2-val').textContent=gaps[2]+' days';
+  document.getElementById('gap3').value=gaps[3];
+  document.getElementById('gap3-val').textContent=gaps[3]+' days';
+}
+
+function render(){
+  renderNext();
+  renderAll();
+  renderSettings();
+  const overdue=contacts.filter(c=>{
+    const d=daysSince(c.lastCalled);
+    return d>=gaps[c.level];
+  }).length;
+  document.getElementById('topbar-sub').textContent=overdue>0?`${overdue} people waiting to hear from you`:'You\'re all caught up';
+}
+
+function switchTab(tab){
+  currentTab=tab;
+  ['next','all','settings'].forEach(t=>{
+    document.getElementById('panel-'+t).classList.toggle('active',t===tab);
+    document.getElementById('nav-'+t).classList.toggle('active',t===tab);
+  });
+  document.getElementById('scroll-area').scrollTop=0;
+}
+
+render();
+</script>
+</body>
+</html>
